@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your collaborative art projects on Ink-Link">
+    <title>Ink-Link | My Projects</title>
+    <link rel="preload" href="css/style.css" as="style">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <header>
+        <nav aria-label="Main navigation">
+            <div class="logo">
+                <img src="images/logo.png" alt="Ink-Link Logo" width="150" height="40" loading="lazy" onerror="this.src='images/logo-fallback.png'">
+            </div>
+            <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <span class="menu-icon"></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="discover.html">Discover</a></li>
+                <li><a href="projects.html" aria-current="page">Projects</a></li>
+                <li><a href="artworks.html">Gallery</a></li>
+                <li class="user-menu">
+                    <button id="user-menu-button" aria-label="User menu" aria-expanded="false">
+                        <img id="user-avatar" src="images/default-avatar.png" alt="User profile" width="40" height="40" loading="lazy">
+                    </button>
+                    <div class="dropdown" aria-labelledby="user-menu-button">
+                        <a href="profile.html">Profile</a>
+                        <button id="logout-btn">Logout</button>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="projects-container">
+            <div class="projects-header">
+                <h1>My Projects</h1>
+                <button id="create-project" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Project
+                </button>
+            </div>
+
+            <div class="projects-controls">
+                <div class="search-box">
+                    <label for="projects-search" class="sr-only">Search projects</label>
+                    <input type="search" id="projects-search" placeholder="Search projects...">
+                    <button id="search-projects-btn" aria-label="Search projects">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="filter-tabs">
+                    <button data-filter="all" class="active">All Projects</button>
+                    <button data-filter="active">Active</button>
+                    <button data-filter="completed">Completed</button>
+                </div>
+            </div>
+
+            <div id="projects-list" class="projects-list">
+
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading your projects...</p>
+                </div>
+
+                <template id="empty-projects-template">
+                    <div class="empty-projects">
+                        <img src="images/no-projects.svg" alt="No projects yet" width="200" height="200" loading="lazy">
+                        <h3>You don't have any projects yet</h3>
+                        <p>Start collaborating by creating your first project</p>
+                        <button id="empty-create-project" class="btn btn-primary">
+                            <i class="fas fa-plus" aria-hidden="true"></i> Create Project
+                        </button>
+                    </div>
+                </template>
+            </div>
+
+            <div id="project-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                <div class="modal-overlay"></div>
+                <div class="modal-content">
+                    <button class="close">&times;</button>
+                    <h2 id="modal-title">Create New Project</h2>
+                    <form id="project-form">
+                        <div class="form-group">
+                            <label for="project-title">Project Title*</label>
+                            <input type="text" id="project-title" required minlength="3" maxlength="100" placeholder="Enter Project Title">
+                        </div>
+                        <div class="form-group">
+                            <label for="project-desc">Description</label>
+                            <textarea id="project-desc" rows="4" maxlength="500" placeholder="Enter project description"></textarea>
+                            <span class="char-counter"><span id="desc-counter">500</span> characters remaining</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="project-category">Category</label>
+                            <select id="project-category">
+                                <option value="general">General</option>
+                                <option value="illustration">Illustration</option>
+                                <option value="animation">Animation</option>
+                                <option value="music">Music</option>
+                                <option value="writing">Writing</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Invite Collaborators</label>
+                            <div class="search-box collab-search">
+                                <label for="collab-search" class="sr-only">Search collaborators</label>
+                                <input type="text" id="collab-search" placeholder="Search artists...">
+                                <button type="button" id="search-collabs-btn" aria-label="Search collaborators">
+                                    <i class="fas fa-search" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div id="collab-results" class="search-results" aria-live="polite"></div>
+                            <div id="selected-collabs" class="selected-collabs"></div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary close">Cancel</button>
+                            <button type="submit" id="submit-project" class="btn btn-primary">
+                                <span class="btn-text">Create Project</span>
+                                <span class="btn-loader hidden"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <template id="project-card-template">
+        <article class="project-card" data-status="active" tabindex="0">
+            <div class="project-header">
+                <h3 class="project-title">Project Title</h3>
+                <span class="project-status">Active</span>
+            </div>
+            <p class="project-desc">Project description preview...</p>
+            <div class="project-meta">
+                <div class="collaborators">
+                    <div class="avatar-stack">
+
+                    </div>
+                    <span class="collab-count">3 collaborators</span>
+                </div>
+                <div class="project-actions">
+                    <button class="btn-icon" aria-label="View project">
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </article>
+    </template>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            if (menuToggle) {
+                menuToggle.addEventListener('click', () => {
+                    const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+                    menuToggle.setAttribute('aria-expanded', !expanded);
+                    document.querySelector('.nav-links').classList.toggle('active');
+                });
+            }
+
+            const userMenuButton = document.getElementById('user-menu-button');
+            if (userMenuButton) {
+                userMenuButton.addEventListener('click', () => {
+                    const expanded = userMenuButton.getAttribute('aria-expanded') === 'true';
+                    userMenuButton.setAttribute('aria-expanded', !expanded);
+                    document.querySelector('.user-menu .dropdown').classList.toggle('active');
+                });
+            }
+
+            const modal = document.getElementById('project-modal');
+            const openModal = () => {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                document.getElementById('project-title').focus();
+            };
+            
+            const closeModal = () => {
+                modal.classList.remove('error'); 
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            };
+
+            document.getElementById('create-project')?.addEventListener('click', openModal);
+            document.getElementById('empty-create-project')?.addEventListener('click', openModal);
+
+            document.querySelectorAll('.modal-overlay, .close').forEach(btn => {
+                btn.addEventListener('click', closeModal);
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+
+            const descTextarea = document.getElementById('project-desc');
+            const charCounter = document.getElementById('desc-counter');
+            if (descTextarea && charCounter) {
+                descTextarea.addEventListener('input', () => {
+                    const remaining = 500 - descTextarea.value.length;
+                    charCounter.textContent = remaining;
+                });
+            }
+
+            document.querySelectorAll('.filter-tabs button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelector('.filter-tabs .active').classList.remove('active');
+                    btn.classList.add('active');
+                    const filter = btn.dataset.filter;
+                    console.log(`Filter projects by: ${filter}`);
+                });
+            });
+        });
+    </script>
+
+    <script type="module" src="/js/projects.js"></script>
+    <script type="module" src="/js/auth-check.js"></script>
+</body>
+</html>

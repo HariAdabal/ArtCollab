@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your Ink-Link artist profile and portfolio">
+    <title>Ink-Link | Profile</title>
+    <link rel="preload" href="css/style.css" as="style">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <header>
+        <nav aria-label="Main navigation">
+            <div class="logo">
+                <img src="images/logo.png" alt="Ink-Link Logo" width="150" height="40" loading="lazy" onerror="this.src='images/logo-fallback.png'">
+            </div>
+            <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <span class="menu-icon"></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="discover.html">Discover</a></li>
+                <li><a href="projects.html">Projects</a></li>
+                <li><a href="artworks.html">Gallery</a></li>
+                <li class="user-menu">
+                    <button id="user-menu-button" aria-label="User menu" aria-expanded="false">
+                        <img id="user-avatar" src="images/default-avatar.png" alt="User profile" width="40" height="40" loading="lazy">
+                    </button>
+                    <div class="dropdown" aria-labelledby="user-menu-button">
+                        <a href="profile.html" aria-current="page">Profile</a>
+                        <button id="logout-btn">Logout</button>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="profile-container">
+            <div class="profile-header">
+                <div class="profile-pic">
+                    <div class="avatar-wrapper">
+                        <img id="profile-avatar" src="images/default-avatar.png" alt="Profile picture" width="150" height="150" loading="lazy">
+                        <div class="avatar-overlay" role="button" aria-label="Change profile picture" tabindex="0">
+                            <i class="fas fa-camera" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    <input type="file" id="avatar-upload" accept="image/*" class="visually-hidden">
+                    <button id="upload-btn" class="btn btn-secondary">
+                        <i class="fas fa-sync-alt" aria-hidden="true"></i> Change Avatar
+                    </button>
+                    <div id="avatar-error" class="error-message hidden" aria-live="assertive"></div>
+                </div>
+                <div class="profile-info">
+                    <h1 id="profile-name">Artist Name</h1>
+                    <p id="profile-handle">@username</p>
+                    <div class="profile-stats">
+                        <span><span id="artwork-count">0</span> artworks</span>
+                        <span><span id="follower-count">0</span> followers</span>
+                    </div>
+                </div>
+            </div>
+
+            <form id="profile-form" class="profile-form">
+                <div class="form-group">
+                    <label for="display-name">Display Name</label>
+                    <input type="text" id="display-name" placeholder="Your artist name" required maxlength="50">
+                </div>
+
+                <div class="form-group">
+                    <label for="bio">Bio <span class="char-counter"><span id="bio-counter">250</span> characters left</span></label>
+                    <textarea id="bio" placeholder="Tell us about your art" maxlength="250" rows="4"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="skills">Skills (comma separated)</label>
+                    <input type="text" id="skills" placeholder="Painter, Digital Artist, Musician">
+                    <div id="skills-tags" class="tags-container"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="website">Website</label>
+                    <input type="url" id="website" placeholder="https://yourportfolio.com">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="cancel-changes" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="save-profile" class="btn btn-primary">
+                        <span class="btn-text">Save Profile</span>
+                        <span class="btn-loader hidden"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></span>
+                    </button>
+                </div>
+                <div id="profile-error" class="error-message hidden" aria-live="assertive"></div>
+            </form>
+
+            <section class="portfolio-section" aria-labelledby="portfolio-heading">
+                <div class="section-header">
+                    <h2 id="portfolio-heading">My Portfolio</h2>
+                    <label for="portfolio-upload" class="btn btn-secondary">
+                        <i class="fas fa-plus" aria-hidden="true"></i> Add Works
+                    </label>
+                    <input type="file" id="portfolio-upload" multiple accept="image/*,audio/*,video/*" class="visually-hidden">
+                </div>
+
+                <div id="upload-status" class="upload-status hidden" aria-live="polite"></div>
+
+                <div id="portfolio-grid" class="portfolio-grid" aria-live="polite">
+                    <div class="empty-portfolio">
+                        <img src="images/empty-portfolio.svg" alt="No portfolio items yet" width="200" height="200" loading="lazy">
+                        <p>Your portfolio is empty. Upload your first artwork!</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            if (menuToggle) {
+                menuToggle.addEventListener('click', () => {
+                    const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+                    menuToggle.setAttribute('aria-expanded', !expanded);
+                    document.querySelector('.nav-links').classList.toggle('active');
+                });
+            }
+
+            const userMenuButton = document.getElementById('user-menu-button');
+            if (userMenuButton) {
+                userMenuButton.addEventListener('click', () => {
+                    const expanded = userMenuButton.getAttribute('aria-expanded') === 'true';
+                    userMenuButton.setAttribute('aria-expanded', !expanded);
+                    document.querySelector('.user-menu .dropdown').classList.toggle('active');
+                });
+            }
+
+            const bioTextarea = document.getElementById('bio');
+            const bioCounter = document.getElementById('bio-counter');
+            if (bioTextarea && bioCounter) {
+                bioTextarea.addEventListener('input', () => {
+                    const remaining = 250 - bioTextarea.value.length;
+                    bioCounter.textContent = remaining;
+                });
+            }
+
+            const avatarUpload = document.getElementById('avatar-upload');
+            const avatarOverlay = document.querySelector('.avatar-overlay');
+            if (avatarOverlay) {
+                avatarOverlay.addEventListener('click', () => avatarUpload.click());
+                avatarOverlay.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        avatarUpload.click();
+                    }
+                });
+            }
+        });
+    </script>
+
+    <script type="module" src="/js/profile.js"></script>
+    <script type="module" src="/js/auth-check.js"></script>
+</body>
+</html>

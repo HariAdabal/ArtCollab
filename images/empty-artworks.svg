@@ -1,0 +1,12 @@
+<!-- images/empty-artwork.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true">
+  <style>
+    .st0{fill:none;stroke:#333;stroke-width:2;stroke-linecap:round;stroke-miterlimit:10;}
+    .st1{fill:none;stroke:#333;stroke-width:2;stroke-linecap:round;stroke-dasharray:5,5;}
+  </style>
+  <rect x="30" y="50" width="140" height="120" class="st0"/> <!-- Canvas frame -->
+  <line x1="40" y1="60" x2="160" y2="180" class="st1"/> <!-- Sketch lines -->
+  <line x1="160" y1="60" x2="40" y2="180" class="st1"/>
+  <path d="M80 30l20-20 20 20" class="st0"/> <!-- Paint palette -->
+  <circle cx="100" cy="20" r="8" class="st0"/>
+</svg>

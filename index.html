@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ink-Link - Artist Collaboration Platform">
+  <title>Ink-Link | Artist Collaboration Platform</title>
+  <!-- Preload critical resources -->
+  <link rel="preload" href="css/style.css" as="style">
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" as="style">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Favicon -->
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <div class="logo">
+        <img src="images/logo.png" alt="Ink-Link Logo" width="150" height="50" onerror="this.src='images/logo-fallback.png'">
+      </div>
+      <button class="burger" aria-label="Menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="discover.html">Discover</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="artworks.html">Gallery</a></li>
+        <li class="auth-link"><a href="auth.html">Login</a></li>
+        <li class="auth-link"><a href="auth.html?register=true" class="btn-nav">Sign Up</a></li>
+        <li class="user-menu hidden">
+          <div class="dropdown">
+            <a href="profile.html">Profile</a>
+            <a href="#" id="logout-btn">Logout</a>
+          </div>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Create. Connect. Collaborate</h1>
+        <p>Join thousands of artists collaborating on amazing projects. Share your skills and grow together.</p>
+        <div class="hero-buttons">
+          <a href="auth.html?register=true" class="btn btn-primary" id="signup-btn">
+            <span class="btn-text">Start Collaborating</span>
+            <span class="btn-loader hidden"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></span>
+          </a>
+          <a href="#how-it-works" class="btn btn-outline">Learn More</a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="https://i.pinimg.com/736x/a0/01/f5/a001f53b888b52e3ea0cf82e63b09518.jpg" alt="Artists Collaborating" loading="lazy" width="600" height="400">
+      </div>
+    </section>
+
+    <section id="how-it-works" class="features">
+      <div class="feature-card" onclick="navigateTo('profile.html')">
+        <i class="fas fa-user-plus" aria-hidden="true"></i>
+        <h3>Create Profile</h3>
+        <p>Showcase your skills and portfolio</p>
+      </div>
+      <div class="feature-card" onclick="navigateTo('discover.html')">
+        <i class="fas fa-users" aria-hidden="true"></i>
+        <h3>Find Collaborators</h3>
+        <p>Connect with artists worldwide</p>
+      </div>
+      <div class="feature-card" onclick="navigateTo('projects.html')">
+        <i class="fas fa-project-diagram" aria-hidden="true"></i>
+        <h3>Start Projects</h3>
+        <p>Work together on creative projects</p>
+      </div>  
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+      <div class="social-icons">
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+        <a href="#" aria-label="Discord"><i class="fab fa-discord"></i></a>
+      </div>
+      <p class="copyright">&copy;2023 Ink-Link. All rights reserved.</p>
+    </div>
+  </footer>
+  
+  <script type="module" src="/js/auth.js"></script>
+  <script type="module" src="/js/script.js"></script>
+  <script>
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { firebaseConfig } from './firebase-config.js';
+    
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    
+    // Make auth available globally if needed
+    window.auth = auth;
+  </script>
+</body>
+</html>

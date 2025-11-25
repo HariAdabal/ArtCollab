@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover amazing artwork from talented artists on Ink-Link">
+    <title>Ink-Link | Discover Art</title>
+    <link rel="preload" href="css/style.css" as="style">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" as="style">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <header>
+        <nav aria-label="Main navigation">
+            <div class="logo">
+                <img src="images/logo.png" alt="Ink-Link Logo" width="150" height="40" loading="lazy" onerror="this.src='images/logo-fallback.png'">
+            </div>
+            <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <span class="menu-icon"></span>
+            </button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="discover.html" aria-current="page">Discover</a></li>
+                <li><a href="projects.html">Projects</a></li>
+                <li><a href="artworks.html">Gallery</a></li>
+                <li class="user-menu">
+                    <button id="user-menu-button" aria-label="User menu" aria-expanded="false">
+                        <img id="user-avatar" src="images/default-avatar.png" alt="User profile" width="40" height="40" loading="lazy">
+                    </button>
+                    <div class="dropdown" aria-labelledby="user-menu-button">
+                        <a href="profile.html">Profile</a>
+                        <button id="logout-btn">Logout</button>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="discover-container">
+            <div class="discover-header">
+                <h1>Discover Art</h1>
+                <div class="discover-controls">
+                    <div class="category-filter" role="tablist" aria-label="Artwork categories">
+                        <button 
+                            role="tab" 
+                            data-category="all" 
+                            class="active"
+                            aria-selected="true"
+                            aria-controls="artworks-grid"
+                        >
+                            All
+                        </button>
+                        <button 
+                            role="tab" 
+                            data-category="painting"
+                            aria-selected="false"
+                            aria-controls="artworks-grid"
+                        >
+                            Painting
+                        </button>
+                        <button 
+                            role="tab" 
+                            data-category="digital"
+                            aria-selected="false"
+                            aria-controls="artworks-grid"
+                        >
+                            Digital Art
+                        </button>
+                        <button 
+                            role="tab" 
+                            data-category="sculpture"
+                            aria-selected="false"
+                            aria-controls="artworks-grid"
+                        >
+                            Sculpture
+                        </button>
+                        <button 
+                            role="tab" 
+                            data-category="music"
+                            aria-selected="false"
+                            aria-controls="artworks-grid"
+                        >
+                            Music
+                        </button>
+                    </div>
+                    
+                    <div class="search-bar">
+                        <label for="art-search" class="sr-only">Search artworks</label>
+                        <input 
+                            type="search" 
+                            id="art-search" 
+                            placeholder="Search artworks..." 
+                            aria-label="Search artworks"
+                        >
+                        <button id="search-btn" aria-label="Search">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="artworks-grid" class="artworks-grid" aria-live="polite">
+
+                <div class="loading-state">
+                    <div class="spinner" aria-hidden="true"></div>
+                    <p>Loading artworks...</p>
+                </div>
+
+                <template id="empty-state-template">
+                    <div class="empty-state">
+                        <img src="images/no-artworks.svg" alt="No artworks found" width="200" height="200" loading="lazy">
+                        <p>No artworks match your search.</p>
+                        <button class="btn btn-secondary" id="reset-filters">Reset filters</button>
+                    </div>
+                </template>
+            </div>
+
+            <div id="loading-more" class="loading-more hidden">
+                <div class="spinner small" aria-hidden="true"></div>
+                <span>Loading more artworks...</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            if (menuToggle) {
+                menuToggle.addEventListener('click', () => {
+                    const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+                    menuToggle.setAttribute('aria-expanded', !expanded);
+                    document.querySelector('.nav-links').classList.toggle('active');
+                });
+            }
+
+            const userMenuButton = document.getElementById('user-menu-button');
+            if (userMenuButton) {
+                userMenuButton.addEventListener('click', () => {
+                    const expanded = userMenuButton.getAttribute('aria-expanded') === 'true';
+                    userMenuButton.setAttribute('aria-expanded', !expanded);
+                    document.querySelector('.user-menu .dropdown').classList.toggle('active');
+                });
+            }
+
+            const categoryButtons = document.querySelectorAll('.category-filter button');
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', () => {
+
+                    categoryButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                        btn.setAttribute('aria-selected', 'false');
+                    });
+                    button.classList.add('active');
+                    button.setAttribute('aria-selected', 'true');
+
+                    const category = button.dataset.category;
+                    console.log(`Filter by: ${category}`);
+
+                });
+            });
+
+            const searchInput = document.getElementById('art-search');
+            const searchButton = document.getElementById('search-btn');
+            
+            const handleSearch = () => {
+                const searchTerm = searchInput.value.trim();
+                console.log(`Search for: ${searchTerm}`);
+
+            };
+            
+            searchButton.addEventListener('click', handleSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleSearch();
+                }
+            });
+        });
+    </script>
+
+    <script type="module" src="/js/discover.js"></script>
+    <script type="module" src="/js/auth-check.js"></script>
+</body>
+</html>
