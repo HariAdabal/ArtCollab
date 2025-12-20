@@ -32,9 +32,20 @@ cd ArtCollab
 
 ## 📸 Screenshots
 
+##Home
 ![Home page](./screenshots/Home.png)
+
+##Gallery
 ![Gallery page](./screenshots/Gallery.png)
+
+##Discover
 ![Discover page](./screenshots/Discover.png)
+
+##Projects
 ![Projects page](./screenshots/Projects.png)
+
+##SignUp
 ![Signup page](./screenshots/Signup.png)
+
+##Login
 ![Login page](./screenshots/login.png)
